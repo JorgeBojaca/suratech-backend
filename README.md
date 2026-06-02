@@ -14,7 +14,7 @@ full admin panel for managing content and media.
 ```bash
 npm install                                       # 1. install deps
 cp .env.example .env                              # 2. env (works as-is for local)
-npm run strapi import -- -f portfolio-data.tar.gz # 3. load the portfolio data + media
+npm run strapi import -- -f suratech-seed.tar.gz  # 3. load the seed data + media
 npm run dev                                        # 4. run it
 ```
 
@@ -52,15 +52,27 @@ frontend can call the API during development.
 
 ## Loading / resetting the data
 
-`portfolio-data.tar.gz` (tracked in this repo) is the exported dataset — all content
+`suratech-seed.tar.gz` (tracked in this repo) is the exported dataset — all content
 plus uploaded media. Re-run the import any time to reset to a known-good state:
 
 ```bash
-npm run strapi import -- -f portfolio-data.tar.gz
+npm run strapi import -- -f suratech-seed.tar.gz
 ```
 
 > ⚠️ Import **replaces** the current database (it doesn't merge). To keep your local
 > changes, copy `.tmp/data.db` and `public/uploads/` somewhere first.
+
+### Updating the dataset (export)
+
+After changing content in the admin panel, regenerate `suratech-seed.tar.gz` so the
+new state is tracked in the repo:
+
+```bash
+npm run strapi export -- --no-encrypt -f suratech-seed
+```
+
+This writes `suratech-seed.tar.gz` (the `.tar.gz` suffix is added automatically).
+`--no-encrypt` keeps the archive importable without a key; commit the regenerated file.
 
 ## Project structure
 
@@ -76,15 +88,20 @@ src/
 │  │  ├─ controllers/   # request handlers (default core controller)
 │  │  ├─ routes/        # REST route definitions
 │  │  └─ services/      # business logic (default core service)
+│  ├─ product-catalog-page/   # ← catalog landing single type (hero content)
+│  │  ├─ content-types/product-catalog-page/schema.json
+│  │  ├─ controllers/   # request handlers (default core controller)
+│  │  ├─ routes/        # REST route definitions
+│  │  └─ services/      # business logic (default core service)
 │  ├─ about/ article/ author/ category/ global/   # Strapi blog template types
 ├─ components/shared/   # reusable field groups (seo, media, quote, rich-text, slider)
 └─ index.js             # register / bootstrap hooks
 database/migrations/    # schema migrations
 ```
 
-The **Project** collection type is the one consumed by the frontend; the `about`,
-`article`, `author`, `category`, and `global` types are carried over from Strapi's
-blog template.
+The **Project** collection type and the **Product Catalog Page** single type are the
+ones consumed by the frontend; the `about`, `article`, `author`, `category`, and
+`global` types are carried over from Strapi's blog template.
 
 ## Data contract
 
@@ -112,6 +129,17 @@ via `GET /api/projects` (and `GET /api/projects/:id`):
 | `prev` / `next` | json                | Adjacent-project navigation hints      |
 
 Schema source: [`src/api/project/content-types/project/schema.json`](src/api/project/content-types/project/schema.json).
+
+The **Product Catalog Page** single type (`draftAndPublish` enabled) holds the catalog
+landing's hero content, exposed via `GET /api/product-catalog-page`:
+
+| Field             | Type   | Notes                          |
+| ----------------- | ------ | ------------------------------ |
+| `title`           | string | Page title                     |
+| `heroTitle`       | string | Hero headline                  |
+| `heroDescription` | text   | Hero supporting copy           |
+
+Schema source: [`src/api/product-catalog-page/content-types/product-catalog-page/schema.json`](src/api/product-catalog-page/content-types/product-catalog-page/schema.json).
 
 ## Conventions
 

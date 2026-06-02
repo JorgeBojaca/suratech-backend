@@ -136,5 +136,5 @@ types/generated/
 # Tracked data archives
 ############################
 
-# Keep the portfolio data archive tracked despite the *.gz / *.tar rules above
-!portfolio-data.tar.gz
+# Keep the suratech-seed data archive tracked despite the *.gz / *.tar rules above
+!suratech-seed.tar.gz
